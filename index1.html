@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bai Tap Todo List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta2/css/all.min.css"
+        integrity="sha512-YWzhKL2whUzgiheMoBFwW8CKV4qpHQAEuvilg9FAn5VJUDwKZZxkJNuGM4XkWuk94WCrrwslk8yWNGmY1EduTA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- <link rel="stylesheet" href="./assets/css/styles1.css"> -->
+</head>
+<style>
+    * {
+        padding: 0;
+        margin: 0;
+        justify-content: center;
+        /* căn ngang */
+        align-items: center;
+        /* căn dọc */
+        font-family: sans-serif;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(to right, #7ed691, #389bd8, #42c73d);
+    }
+
+    .h1 {
+        background-color: antiquewhite;
+        text-align: center;
+        margin: 100px auto;
+        border-radius: 6px;
+        width: 200px;
+
+    }
+
+    .container {
+        width: 300px;
+        background-color: antiquewhite;
+        text-align: center;
+        margin: 120px auto;
+        border-radius: 8px;
+        margin-top: -90px;
+    }
+
+    .form {
+        padding: 12px 22px 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #ecec0f;
+
+    }
+
+    .form input {
+        outline: none;
+        border: none;
+        padding: 0 20px;
+        font-size: 25px;
+        color: #444;
+        width: 100%;
+    }
+
+    .form button {
+        outline: none;
+        border: none;
+        background-color: greenyellow;
+        padding: 6px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        font-size: 20px;
+    }
+
+    .next-todos {
+        padding: 0;
+        margin: 0;
+        list-style-type: none;
+    }
+
+    .next-todos li {
+        border-top: 1px solid #e5e5e5;
+        cursor: pointer;
+        font-size: 22px;
+        padding: 15px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .next-todos li i {
+        color: #f07d12;
+        opacity: 0.6;
+        /* Cho hiện mờ mờ */
+    }
+
+    .next-todos li:hover i {
+        opacity: 1;
+    }
+
+    .next-todos li span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 10px;
+    }
+
+    .next-todos li.completed span {
+        color: #b6b6b6;
+        text-decoration: line-through;
+    }
+</style>
+<!-- html -->
+
+<body>
+    <div class="h1">
+        <h1>Todo List</h1>
+    </div>
+    <div class="container">
+        <form class="form" id="myform">
+            <input type="text" placeholder="Enter your todo" />
+            <button>Add</button>
+        </form>
+        <ul class="next-todos">
+            <!-- <li class="">
+                <span>Cố gắng  kiên trì</span>
+                <i class="check"></i>
+            </li> -->
+        </ul>
+    </div>
+
+
+    <!-- JavaScript  -->
+    <script>
+        // I. 
+        const todoForm = document.getElementById("myform");
+        const todoInput = document.querySelector("#myform input");
+        const todoList = document.querySelector(".next-todos");
+
+        // II. Hàm sử lý dữ liệu 
+
+        const getSavedTodos = () => JSON.parse(localStorage.getItem("next-todos")) || [];
+        const saveTodos = () => {
+            const todos = [];
+            document.querySelectorAll(".next-todos li").forEach(item => {
+                todos.push({
+                    text: item.querySelector("span").innerText,
+                    isCompleted: item.classList.contains("completed") // true : false
+                });
+            });
+            localStorage.setItem("next-todos", JSON.stringify(todos));
+        };
+
+        // III. Hàm hiển thị 
+        const renderTodosItem = (todo) => {
+            const li = document.createElement("li");
+            li.className = `todo-item ${todo.isCompleted ? "completed" : ""}`;
+            li.innerHTML = `
+        <span>${todo.text}</span>
+        <i class="fas fa-trash-alt"></i>
+    `;
+
+            // Sự kiện 
+            li.addEventListener("click", () => {
+                li.classList.toggle("completed");
+                saveTodos();
+            });
+
+            // Chức năng xoá 
+            li.querySelector("i").addEventListener("click", (e) => {
+                e.stopPropagation();
+                li.remove();
+                saveTodos();
+            });
+            todoList.appendChild(li);
+        };
+
+        // IV. Event listenners
+
+        todoForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const todoText = todoInput.value.trim();
+
+            if (todoText) {
+                renderTodosItem({ text: todoText, isCompleted: false });
+                saveTodos();
+                todoInput.value = "";
+            }
+        });
+
+
+        // V. Load dữ liệu khi chạy trang 
+        const initialTodos = getSavedTodos();
+        initialTodos.forEach(todo => renderTodosItem(todo));
+
+
+    </script>
+</body>
+<!-- <script src="./assets/js/main2.js"></script> -->
+
+</html>
